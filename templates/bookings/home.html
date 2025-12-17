@@ -1,0 +1,41 @@
+{% extends "bookings/base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="fw-bold">🏨 Booking Engine</h1>
+    <p class="text-muted">Sistema de gestión de reservas hoteleras</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center p-4">
+            <h5>📅 Reservas</h5>
+            <p>Listado y gestión de reservas</p>
+            <a href="{% url 'booking_list' %}" class="btn btn-primary btn-sm">
+                Ver reservas
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center p-4">
+            <h5>➕ Nueva reserva</h5>
+            <p>Crear una nueva reserva</p>
+            <a href="{% url 'booking_create' %}" class="btn btn-success btn-sm">
+                Nueva reserva
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center p-4">
+            <h5>📊 Dashboard</h5>
+            <p>Ver métricas del hotel</p>
+            <a href="{% url 'dashboard' %}" class="btn btn-dark btn-sm">
+                Ver dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

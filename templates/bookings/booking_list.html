@@ -1,0 +1,188 @@
+{% extends "bookings/base.html" %}
+{% block title %}Reservas{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">📅 Reservas</h3>
+
+<div class="row mb-3 align-items-end">
+    <div class="col-md-3">
+        <input
+            type="text"
+            id="bookingSearch"
+            class="form-control"
+            placeholder="Buscar por código, cliente, email o habitación..."
+        >
+    </div>
+
+    <div class="col-md-3">
+        <small class="text-muted">Check-in desde</small>
+        <input
+            type="date"
+            id="checkinFilter"
+            class="form-control"
+        >
+    </div>
+
+    <div class="col-md-3">
+        <small class="text-muted">Check-out hasta</small>
+        <input
+            type="date"
+            id="checkoutFilter"
+            class="form-control"
+        >
+    </div>
+
+    <div class="col-md-3 d-grid">
+        <button
+            type="button"
+            id="clearFilters"
+            class="btn btn-outline-secondary"
+        >
+            Limpiar filtros
+        </button>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th>Habitación</th>
+                    <th>Tipo</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Huéspedes</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for booking in bookings %}
+                <tr class="booking-row">
+                    <td>
+                        <a href="{% url 'booking_detail' booking.id %}">
+                            <strong>{{ booking.code }}</strong>
+                        </a>
+                    </td>
+                    <td>
+                        {{ booking.customer.name }}<br>
+                        <small class="text-muted">{{ booking.customer.email }}</small>
+                        <br>
+                        <i class="bi bi-telephone-fill"></i><span class="text-muted"> {{ booking.customer.phone }}</span>
+                    </td>
+                    <td>{{ booking.room.name }}</td>
+                    <td>{{ booking.room.room_type.name }}</td>
+                    <td data-checkin="{{ booking.checkin|date:'Y-m-d' }}">
+                        {{ booking.checkin|date:'Y-m-d' }}
+                    </td>
+                    <td data-checkout="{{ booking.checkout|date:'Y-m-d' }}">
+                        {{ booking.checkout|date:'Y-m-d' }}
+                    </td>
+                    <td><i class="bi bi-person-fill"></i>{{ booking.guests }}</td>
+                    <td>
+                        {% if booking.state == 'NEW' %}
+                            <span class="badge bg-success">Confirmada</span>
+                        {% elif booking.state == 'FIN' %}
+                            <span class="badge bg-secondary">Terminada</span>
+                        {% else %}
+                            <span class="badge bg-danger">Cancelada</span>
+                        {% endif %}
+                    </td>
+                    <td>€{{ booking.total }}</td>
+                    <td class="text-end">
+                        <div class="d-flex gap-1 justify-content-end">
+                            {% if booking.state == 'NEW' %}
+                                <a href="{% url 'booking_edit_dates' booking.id %}"
+                                class="btn btn-outline-primary btn-sm">
+                                    Editar fechas
+                                </a>
+
+                                
+                                <form
+                                    method="post"
+                                    action="{% url 'booking_cancel' booking.id %}"
+                                    onsubmit="return confirm('¿Seguro que deseas cancelar esta reserva?');"
+                                >
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-danger btn-sm">
+                                        Cancelar
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        No hay reservas registradas
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('bookingSearch');
+    const checkinInput = document.getElementById('checkinFilter');
+    const checkoutInput = document.getElementById('checkoutFilter');
+    const clearButton = document.getElementById('clearFilters');
+    const rows = document.querySelectorAll('.booking-row');
+
+    function filterTable() {
+        const searchValue = searchInput.value.toLowerCase();
+        const checkinValue = checkinInput.value;
+        const checkoutValue = checkoutInput.value;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+
+            const rowCheckin = row.querySelector('[data-checkin]')?.dataset.checkin;
+            const rowCheckout = row.querySelector('[data-checkout]')?.dataset.checkout;
+
+            let visible = true;
+
+            if (searchValue && !text.includes(searchValue)) {
+                visible = false;
+            }
+
+            if (checkinValue && rowCheckin < checkinValue) {
+                visible = false;
+            }
+
+            if (checkoutValue && rowCheckout > checkoutValue) {
+                visible = false;
+            }
+
+            row.style.display = visible ? '' : 'none';
+        });
+    }
+
+    function clearFilters() {
+        searchInput.value = '';
+        checkinInput.value = '';
+        checkoutInput.value = '';
+
+        rows.forEach(row => {
+            row.style.display = '';
+        });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    checkinInput.addEventListener('change', filterTable);
+    checkoutInput.addEventListener('change', filterTable);
+    clearButton.addEventListener('click', clearFilters);
+});
+</script>
+
+
+{% endblock %}

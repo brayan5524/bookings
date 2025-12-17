@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Nueva reserva{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5>Buscar disponibilidad</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="get" action="{% url 'booking_availability' %}">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    {{ form.checkin.label_tag }}
+                    {{ form.checkin }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.checkout.label_tag }}
+                    {{ form.checkout }}
+                </div>
+                <div class="col-md-2">
+                    <label>Días</label>
+                    <input type="text" id="days" class="form-control" readonly>
+                </div>
+                <div class="col-md-2">
+                    {{ form.guests.label_tag }}
+                    {{ form.guests }}
+                </div>
+            </div>
+
+            <button class="btn btn-primary">Buscar disponibilidad</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function calcDays() {
+    const inDate = new Date(document.getElementById("id_checkin").value);
+    const outDate = new Date(document.getElementById("id_checkout").value);
+    if (inDate && outDate && outDate > inDate) {
+        const diff = (outDate - inDate) / (1000 * 60 * 60 * 24);
+        document.getElementById("days").value = diff;
+    }
+}
+
+document.getElementById("id_checkin").addEventListener("change", calcDays);
+document.getElementById("id_checkout").addEventListener("change", calcDays);
+</script>
+{% endblock %}

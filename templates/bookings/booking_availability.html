@@ -1,0 +1,63 @@
+{% extends "bookings/base.html" %}
+{% block title %}Disponibilidad{% endblock %}
+
+{% block content %}
+
+<h3>Búsqueda</h3>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <strong>Total de días:</strong> {{ days }}<br>
+        <strong>Huéspedes:</strong> {{ guests }}<br>
+        <strong>Check-in:</strong> {{ checkin }}<br>
+        <strong>Checkout:</strong> {{ checkout }}<br>
+
+        <a href="{% url 'booking_create' %}" class="btn btn-link p-0">
+            Editar búsqueda
+        </a>
+    </div>
+</div>
+
+<h3>Habitaciones disponibles</h3>
+<input
+    type="text"
+    id="roomSearch"
+    class="form-control"
+    placeholder="Buscar habitación o tipo..."
+>
+
+<div id="roomsContainer">
+    {% include "bookings/available_rooms.html" %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const input = document.getElementById('roomSearch');
+    const container = document.getElementById('roomsContainer');
+
+    let timeout = null;
+
+    input.addEventListener('input', function () {
+        clearTimeout(timeout);
+
+        timeout = setTimeout(() => {
+            const params = new URLSearchParams({
+                q: input.value,
+                checkin: "{{ checkin }}",
+                checkout: "{{ checkout }}",
+                guests: "{{ guests }}"
+            });
+
+            fetch("{% url 'booking_availability_ajax' %}?" + params.toString())
+                .then(res => res.json())
+                .then(data => {
+                    container.innerHTML = data.html;
+                });
+        }, 550);
+    });
+
+});
+</script>
+
+{% endblock %}

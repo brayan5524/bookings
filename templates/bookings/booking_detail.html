@@ -1,0 +1,129 @@
+{% extends "bookings/base.html" %}
+{% block title %}Reserva {{ booking.code }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+
+    <!-- HEADER -->
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            Reserva <strong>{{ booking.code }}</strong>
+        </h5>
+
+        {% if booking.state == 'NEW' %}
+            <span class="badge bg-success fs-6">Confirmada</span>
+        {% elif booking.state == 'FIN' %}
+            <span class="badge bg-secondary fs-6">Terminada</span>
+        {% else %}
+            <span class="badge bg-danger fs-6">Cancelada</span>
+        {% endif %}
+    </div>
+
+    <div class="card-body">
+
+        <!-- FECHAS -->
+        <h6 class="text-muted mb-3">📅 Fechas</h6>
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <small class="text-muted">Check-in</small>
+                <div class="fw-semibold">{{ booking.checkin }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Check-out</small>
+                <div class="fw-semibold">{{ booking.checkout }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Huéspedes</small>
+                <div class="fw-semibold"><i class="bi bi-person-fill"></i>{{ booking.guests }}</div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- CLIENTE -->
+        <h6 class="text-muted mb-3">👤 Cliente</h6>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <small class="text-muted">Nombre</small>
+                <div>{{ booking.customer.name }}</div>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted">Contacto</small>
+                <div>
+                    {{ booking.customer.email }}<br>
+                    <i class="bi bi-telephone-fill"></i><span class="text-muted"> {{ booking.customer.phone }}</span>
+                </div>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- HABITACIÓN -->
+        <h6 class="text-muted mb-3">🛏️ Habitación</h6>
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <small class="text-muted">Tipo</small>
+                <div>{{ booking.room.room_type.name }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Habitación</small>
+                <div>{{ booking.room.name }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Precio por noche</small>
+                <div>€{{ booking.room.room_type.price }}</div>
+            </div>
+        </div>
+
+        <!-- DESCRIPCIÓN LARGA -->
+        <div class="mb-4">
+            <h6 class="text-muted mb-2">📝 Descripción</h6>
+            <div class="border rounded p-3 bg-light" style="white-space: pre-line;">
+                {{ booking.room.description }}
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- RESUMEN -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <small class="text-muted">Total</small>
+                <div class="fs-5 fw-bold">€{{ booking.total }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Creada</small>
+                <div>{{ booking.created }}</div>
+            </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="d-flex gap-2">
+
+            <a href="{% url 'booking_list' %}" class="btn btn-outline-secondary btn-sm">
+                ← Volver al listado
+            </a>
+
+            {% if booking.state == 'NEW' %}
+                <a href="{% url 'booking_edit_dates' booking.id %}"
+                class="btn btn-primary btn-sm">
+                    Editar fechas
+                </a>
+
+                <form
+                    method="post"
+                    action="{% url 'booking_cancel' booking.id %}"
+                    onsubmit="return confirm('¿Seguro que deseas cancelar esta reserva?');"
+                >
+                    {% csrf_token %}
+                    <button class="btn btn-danger btn-sm">
+                        Cancelar reserva
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+{% endblock %}

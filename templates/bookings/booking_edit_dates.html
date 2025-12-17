@@ -1,0 +1,55 @@
+{% extends "bookings/base.html" %}
+{% block title %}Editar reserva{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm p-4">
+    <h4>Editar fechas - {{ booking.code }}</h4>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button class="btn btn-primary">
+            Guardar cambios
+        </button>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const checkinInput = document.getElementById('id_checkin');
+    const checkoutInput = document.getElementById('id_checkout');
+
+    const today = new Date().toISOString().split('T')[0];
+
+    function normalizeDate(input) {
+        if (input.value && input.value < today) {
+            input.value = today;
+        }
+    }
+
+    checkinInput.addEventListener('change', () => {
+        normalizeDate(checkinInput);
+
+        if (checkoutInput.value && checkoutInput.value < checkinInput.value) {
+            checkoutInput.value = checkinInput.value;
+        }
+    });
+
+    checkoutInput.addEventListener('change', () => {
+        normalizeDate(checkoutInput);
+
+        if (checkinInput.value && checkoutInput.value < checkinInput.value) {
+            checkoutInput.value = checkinInput.value;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "bookings/base.html" %}
+{% block title %}Nueva reserva{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">Nueva reserva</h5>
+            </div>
+
+            <div class="card-body">
+                <form method="get" action="{% url 'booking_availability' %}">
+                    <div class="row mb-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Check-in</label>
+                            <input
+                                type="date"
+                                name="checkin"
+                                id="checkin"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Check-out</label>
+                            <input
+                                type="date"
+                                name="checkout"
+                                id="checkout"
+                                class="form-control"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Días</label>
+                            <input
+                                type="text"
+                                id="days"
+                                class="form-control"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label">Huéspedes</label>
+                            <input
+                                type="number"
+                                name="guests"
+                                class="form-control"
+                                min="1"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-primary">
+                            Buscar disponibilidad
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const checkinInput = document.getElementById('checkin');
+    const checkoutInput = document.getElementById('checkout');
+    const daysInput = document.getElementById('days');
+
+    const today = new Date().toISOString().split('T')[0];
+
+    // Bloquear fechas pasadas
+    checkinInput.min = today;
+    checkoutInput.min = today;
+
+    function normalizeDates() {
+        // Corregir fechas pasadas
+        if (checkinInput.value && checkinInput.value < today) {
+            checkinInput.value = today;
+        }
+
+        if (checkoutInput.value && checkoutInput.value < today) {
+            checkoutInput.value = today;
+        }
+
+        // Checkout no puede ser menor o igual que checkin
+        if (checkinInput.value && checkoutInput.value) {
+            if (checkoutInput.value <= checkinInput.value) {
+                checkoutInput.value = checkinInput.value;
+            }
+
+            const start = new Date(checkinInput.value);
+            const end = new Date(checkoutInput.value);
+
+            const diffTime = end - start;
+            const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+            daysInput.value = diffDays > 0 ? diffDays : 0;
+        } else {
+            daysInput.value = '';
+        }
+    }
+
+    checkinInput.addEventListener('change', normalizeDates);
+    checkoutInput.addEventListener('change', normalizeDates);
+});
+function calculateDays() {
+    const checkin = document.getElementById('checkin').value;
+    const checkout = document.getElementById('checkout').value;
+    const daysInput = document.getElementById('days');
+
+    if (checkin && checkout) {
+        const inDate = new Date(checkin);
+        const outDate = new Date(checkout);
+
+        if (outDate > inDate) {
+            const diff = (outDate - inDate) / (1000 * 60 * 60 * 24);
+            daysInput.value = diff;
+        } else {
+            daysInput.value = '';
+        }
+    }
+}
+
+document.getElementById('checkin').addEventListener('change', calculateDays);
+document.getElementById('checkout').addEventListener('change', calculateDays);
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "bookings/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">📊 Dashboard</h3>
+
+<div class="row g-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Total habitaciones</h6>
+            <h3>{{ total_rooms }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Reservas activas</h6>
+            <h3>{{ total_bookings }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Próximas reservas</h6>
+            <h3>{{ upcoming_bookings }}</h3>
+        </div>
+    </div>
+
+    
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Total reservas de este año</h6>
+            <h3>{{ total_reservas_hechas }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3"></div>
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Entran hoy</h6>
+            <h3>{{ reservas_entrada_hoy }}</h3>
+            <small>{{ total_huespedes_entrada }} huéspedes</small>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6>Salen hoy</h6>
+            <h3>{{ reservas_salida_hoy }}</h3>
+            <small>{{ total_huespedes_salida }} huéspedes</small>
+        </div>
+    </div>
+    <div class="col-md-3"></div>
+
+
+    <div class="col-md-4"></div>
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3 text-center bg-dark text-white">
+            <h6>% Ocupación</h6>
+            <h3>{{ occupancy }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-4"></div>
+
+</div>
+{% endblock %}
